@@ -111,11 +111,19 @@ const findStudentToUpdate = async (paylaod) => {
     return rows;
 }
 
+const removeStudent = async (id) => {
+    // Remove profile first due to foreign key constraints
+    await processDBRequest({ query: "DELETE FROM user_profiles WHERE user_id = $1", queryParams: [id] });
+    const { rowCount } = await processDBRequest({ query: "DELETE FROM users WHERE id = $1 AND role_id = 3", queryParams: [id] });
+    return rowCount;
+}
+
 module.exports = {
     getRoleId,
     findAllStudents,
     addOrUpdateStudent,
     findStudentDetail,
     findStudentToSetStatus,
-    findStudentToUpdate
+    findStudentToUpdate,
+    removeStudent,
 };
